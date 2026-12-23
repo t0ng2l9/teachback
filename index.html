@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teachback — You don't know it until Pip can use it</title>
+<meta name="description" content="Teach a virtual pupil who only knows what you taught. His mistakes map the gaps in your understanding.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">Teachback · a teachable-agent lab</p>
+      <h1>You don't know it<br>until <em>Pip</em> can use it.</h1>
+      <p class="lede">Grades reward right answers. Understanding is something else. Teach Pip — a pupil who knows <strong>only what you teach him, in the order you teach it</strong> — then send him into an exam with transfer questions. Every mistake he makes is a map of a gap in <em>your</em> explanation.</p>
+      <div class="hero-actions">
+        <button id="hero-exam" class="btn btn-primary" type="button">Send Pip to the exam →</button>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="hero-note">No account · runs 100% in your browser · nothing you type leaves this page</p>
+    </div>
+    <div class="hero-pip" aria-hidden="true">
+      <div class="pip-card">
+        <svg id="pip-svg" viewBox="0 0 200 210" role="img" aria-label="Pip, the virtual pupil">
+          <rect x="55" y="118" width="90" height="62" rx="26" class="pip-body"/>
+          <circle cx="100" cy="82" r="46" class="pip-head"/>
+          <polygon points="100,18 158,42 100,66 42,42" class="pip-cap"/>
+          <rect x="72" y="52" width="56" height="20" rx="8" class="pip-cap-band"/>
+          <line x1="158" y1="42" x2="158" y2="78" class="pip-tassel"/>
+          <circle cx="158" cy="84" r="6" class="pip-tassel-ball"/>
+          <circle cx="84" cy="86" r="5.5" class="pip-eye"/>
+          <circle cx="116" cy="86" r="5.5" class="pip-eye"/>
+          <path id="pip-mouth" d="M88 104 Q100 112 112 104" class="pip-mouth"/>
+          <circle cx="70" cy="99" r="7" class="pip-cheek"/>
+          <circle cx="130" cy="99" r="7" class="pip-cheek"/>
+          <rect x="78" y="140" width="44" height="30" rx="4" class="pip-book"/>
+          <line x1="100" y1="140" x2="100" y2="170" class="pip-book-spine"/>
+        </svg>
+        <div class="speech" id="pip-speech">I believe exactly what you teach me. Nothing more.</div>
+        <div class="pip-stats">
+          <div><span id="stat-coverage">0%</span><label>lesson coverage</label></div>
+          <div><span id="stat-solid">0/8</span><label>solid concepts</label></div>
+          <div><span id="stat-score">—</span><label>last exam</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="topic-bar" aria-label="Choose a topic">
+    <div class="topic-tabs" id="topic-tabs" role="tablist"></div>
+    <div class="topic-tools">
+      <button id="load-flawed" class="btn btn-small" type="button">Load a typical half-understood lesson</button>
+      <button id="clear-lesson" class="btn btn-small btn-quiet" type="button">Start from zero</button>
+    </div>
+  </section>
+  <p class="topic-hook" id="topic-hook"></p>
+  <p class="flawed-note" id="flawed-note" hidden></p>
+
+  <div class="lab">
+    <section class="panel builder" aria-labelledby="builder-title">
+      <h2 id="builder-title">1 · Build the lesson</h2>
+      <p class="panel-sub">Click ideas to teach them to Pip. Order matters: an idea taught before its foundation never quite sets. Click again to unteach.</p>
+      <div id="concept-groups"></div>
+
+      <div class="own-words">
+        <h3>Or explain it in your own words</h3>
+        <p class="panel-sub">Write the explanation you'd give a friend. Teachback detects which ideas your words actually cover — and which you skipped without noticing.</p>
+        <label class="sr-only" for="own-text">Your explanation</label>
+        <textarea id="own-text" rows="4" placeholder="e.g. Because the list is sorted, checking the middle lets you throw away half of it every time…"></textarea>
+        <div class="own-row">
+          <button id="analyze-btn" class="btn btn-small" type="button">Teach Pip from my words</button>
+          <span id="own-feedback" class="own-feedback" aria-live="polite"></span>
+        </div>
+        <div id="own-chips" class="chips"></div>
+      </div>
+    </section>
+
+    <section class="panel mind" aria-labelledby="mind-title">
+      <h2 id="mind-title">2 · Inside Pip's head</h2>
+      <p class="panel-sub">His knowledge graph, live. Solid = taught on its foundations. Dashed = shaky. Grey = never taught.</p>
+      <svg id="graph" viewBox="0 0 520 340" role="img" aria-label="Pip's knowledge graph"></svg>
+      <div id="mind-alerts" aria-live="polite"></div>
+      <div class="lesson-order">
+        <h3>Lesson so far</h3>
+        <ol id="order-list"></ol>
+        <p id="order-empty" class="panel-sub">Nothing taught yet. Pip knows nothing — which, to his credit, he admits.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel exam" id="exam-panel" aria-labelledby="exam-title">
+    <div class="exam-head">
+      <div>
+        <h2 id="exam-title">3 · Send Pip to the exam</h2>
+        <p class="panel-sub">Six questions, including transfer problems Pip has never seen. He answers with exactly the understanding you built — misconceptions included.</p>
+      </div>
+      <div class="exam-actions">
+        <div id="rounds" class="rounds" aria-label="Exam rounds"></div>
+        <button id="exam-btn" class="btn btn-primary" type="button">Send Pip to the exam →</button>
+      </div>
+    </div>
+    <div id="exam-results"></div>
+    <div id="diagnosis"></div>
+    <div class="exam-foot" id="exam-foot" hidden>
+      <button id="export-btn" class="btn btn-small" type="button">Download teacher report (.md)</button>
+      <button id="copy-btn" class="btn btn-small btn-quiet" type="button">Copy report</button>
+      <span id="copy-feedback" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>Why teaching exposes what tests hide</h2>
+    <div class="how-grid">
+      <article>
+        <h3>The protégé effect</h3>
+        <p>Students who believed they were teaching a virtual agent studied longer and learned more than students learning for themselves — especially lower achievers (Chase et al., 2009, <em>Betty's Brain</em>). Responsibility for someone else's understanding changes how you study.</p>
+      </article>
+      <article>
+        <h3>Misconceptions, not mistakes</h3>
+        <p>A wrong answer is rarely random. "Add the tops and bottoms", "plants eat soil", "binary search works on any list" are coherent wrong models. Teachback keeps each misconception alive until your lesson explicitly cures it — exactly like a real pupil.</p>
+      </article>
+      <article>
+        <h3>Transfer is the real test</h3>
+        <p>Half of Pip's exam is problems in new clothing: dictionaries, pizzas, greenhouses. Procedures memorized for one format collapse on transfer; understanding survives it. That gap is what ConstructEd asks us to build beyond.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Teachback · Built for ConstructEd 2026 · App/Software + Understand &amp; Diagnose · AI-assisted development, disclosed in the write-up · Pip is a deterministic simulation, not an LLM — his knowledge state is fully inspectable, which is the point.</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
